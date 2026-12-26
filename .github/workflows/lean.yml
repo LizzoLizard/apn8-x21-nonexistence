@@ -50,6 +50,8 @@ jobs:
         with:
           name: olean-shard-${{ matrix.shard }}
           path: lean/.build_olean/*.olean
+          include-hidden-files: true
+          if-no-files-found: error
           retention-days: 1
 
   verify:
