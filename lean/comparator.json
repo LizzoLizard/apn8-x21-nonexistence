@@ -1,0 +1,20 @@
+{
+    "challenge_module": "Challenge",
+    "solution_module": "Solution",
+    "theorem_names": [
+        "APN8X21Challenge.fourth_moment_170_and_qs_erasure",
+        "APN8X21Challenge.eeven_deg6_zE_le_139",
+        "APN8X21Challenge.bit3_identity_c85_and_g_zero_exclusion",
+        "APN8X21Challenge.herm_15d_21planes_weight_law",
+        "APN8X21Challenge.g4096_trichotomy_and_rk2_exclusion",
+        "APN8X21Challenge.rk4_slack_bounds_and_gl44_two_orbit_collapse",
+        "APN8X21Challenge.orbit_0x100_complete_unconditional_exclusion",
+        "APN8X21Challenge.orbit_0x900_complete_unconditional_exclusion",
+        "APN8X21Challenge.no_8bit_x21_60d_core_apn_bijection"
+    ],
+    "permitted_axioms": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+    ]
+}

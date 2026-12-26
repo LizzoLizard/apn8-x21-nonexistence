@@ -1,0 +1,63 @@
+name = "apn8_x21_nonexistence"
+version = "1.0.0"
+
+[[lean_lib]]
+name = "ChallengeDefs"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"
+
+[[lean_lib]]
+name = "APN8X21"
+srcDir = "src"
+roots = [
+  "APN8X21Full60DQHFrobeniusAndPow248OddKillTheorem",
+  "APN8X21GZeroPow208KillAndHerm4DetFiveTermC85Theorem",
+  "APN8X21Herm15DHyperplaneLaw21PlanesTheorem",
+  "APN8X21LGWPhiZlam48AndGL44CollapseTheorem",
+  "APN8X21Orbit0x100ReductionTheorem",
+  "APN8X21Orbit0x100Slice0KillTheorem",
+  "APN8X21Orbit0x100Slice1KillTheorem",
+  "APN8X21Orbit0x100Slice2KillTheorem",
+  "APN8X21Orbit0x100Slice3KillTheorem",
+  "APN8X21Orbit0x900ReductionTheorem",
+  "APN8X21Orbit0x900Slice0Q0KillTheorem",
+  "APN8X21Orbit0x900Slice0Q1KillTheorem",
+  "APN8X21Orbit0x900Slice0Q2KillTheorem",
+  "APN8X21Orbit0x900Slice0Q3KillTheorem",
+  "APN8X21Orbit0x900Slice1Q0KillTheorem",
+  "APN8X21Orbit0x900Slice1Q1KillTheorem",
+  "APN8X21Orbit0x900Slice1Q2KillTheorem",
+  "APN8X21Orbit0x900Slice1Q3KillTheorem",
+  "APN8X21Orbit0x900Slice2Q0KillTheorem",
+  "APN8X21Orbit0x900Slice2Q1KillTheorem",
+  "APN8X21Orbit0x900Slice2Q2KillTheorem",
+  "APN8X21Orbit0x900Slice2Q3KillTheorem",
+  "APN8X21Orbit0x900Slice3Q0KillTheorem",
+  "APN8X21Orbit0x900Slice3Q1KillTheorem",
+  "APN8X21Orbit0x900Slice3Q2KillTheorem",
+  "APN8X21Orbit0x900Slice3Q3KillTheorem",
+  "APN8X21Orbit0x900Slice4Q0KillTheorem",
+  "APN8X21Orbit0x900Slice4Q1KillTheorem",
+  "APN8X21Orbit0x900Slice4Q2KillTheorem",
+  "APN8X21Orbit0x900Slice4Q3KillTheorem",
+  "APN8X21Orbit0x900Slice5Q0KillTheorem",
+  "APN8X21Orbit0x900Slice5Q1KillTheorem",
+  "APN8X21Orbit0x900Slice5Q2KillTheorem",
+  "APN8X21Orbit0x900Slice5Q3KillTheorem",
+  "APN8X21Orbit0x900Slice6Q0KillTheorem",
+  "APN8X21Orbit0x900Slice6Q1AKillTheorem",
+  "APN8X21Orbit0x900Slice6Q1BKillTheorem",
+  "APN8X21Orbit0x900Slice6Q2KillTheorem",
+  "APN8X21Orbit0x900Slice6Q3AKillTheorem",
+  "APN8X21Orbit0x900Slice6Q3BKillTheorem",
+  "APN8X21Orbit0x900Slice7Q0KillTheorem",
+  "APN8X21Orbit0x900Slice7Q1KillTheorem",
+  "APN8X21Orbit0x900Slice7Q2KillTheorem",
+  "APN8X21Orbit0x900Slice7Q3KillTheorem",
+  "APN8X21QSErasureAndPow288To60DReductionTheorem",
+  "APN8X21Rk2Pow218KillTheorem"
+]

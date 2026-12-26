@@ -1,0 +1,618 @@
+\documentclass[11pt]{article}
+\input{preamble}
+\usepackage{capt-of}
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc}
+\input{figures}
+\hypersetup{
+  pdftitle={Nonexistence of 8-Bit APN Permutations of the Form x^21 + Q_2(x) + L(x) over F_{2^8}},
+  pdfauthor={Daniel Ayomide Shittu}
+}
+\title{Nonexistence of 8-Bit APN Permutations\\of the Form \(x^{21} + Q_2(x) + L(x)\) over \(\mathbb{F}_{2^8}\)}
+\author{Daniel Ayomide Shittu\\Rowan University}
+\date{December 25, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Whether an almost perfect nonlinear (APN) permutation exists on \(\Fq{2^8}\) remains open. Since no quadratic APN function on eight variables is CCZ-equivalent to a permutation, any eight-bit APN permutation must have algebraic degree at least three throughout its CCZ-class. A natural cubic family over \(\Fq{2^8}\) consists of all perturbations \(P(x)=x^{21}+Q_2(x)+L(x)\) of the \(\Fq{4}\)-invariant cubic monomial \(x^{21}\), where \(Q_2\) ranges over all quadratic polynomials and \(L\) over all \(\F\)-linear polynomials, comprising \(2^{288}\) functions.
+
+We prove unconditionally that no permutation of the form \(x^{21}+Q_2(x)+L(x)\) on \(\Fq{2^8}\) is APN. Bijectivity restricts the odd-parity quadratic part to a \(60\)-dimensional \(\Fq{4}\)-Hermitian subspace \(Q_H\). Using second-order derivatives along \(\Fq{4}\)-lines, we prove an exact erasure theorem that eliminates all \(160\) dimensions of the same-parity quadratic and linear terms, reducing the entire \(2^{288}\)-map family to a fourth-moment barrier on \(P_H=x^{21}+Q_H\). An exact bit-\(3\) identity, a five-term determinant formula on \(\Herm_4(\Fq{4})\), and a universal \(c_{85}\) invariant exclude the vanishing \(12\)-bit component \(G=0\), while a \(15\)-dimensional hyperplane-weight law and character orthogonality on \(\ker(L_G^*)\) exclude all \(1{,}071\) rank-\(2\) values of \(G\). The action of \(\GL(4,4)\) collapses the remaining \(3{,}024\) rank-\(4\) values of \(G\) to two orbits, where a \(K_8\)-gauge quotient, a sharp \(15+15+6=36\) symplectic triangle theorem, and Witt orbit reduction narrow the entire search to \(12\) affine slices totaling \(786{,}432\) leaves, all of which are excluded.
+
+Every reduction beyond the classical rank-\(68\) bijection restriction, together with the exhaustive exclusion of all \(786{,}432\) leaves, is formally verified in standalone zero-Mathlib Lean~4.15.0 across \(46\) files totaling \(121{,}823\) lines and \(9{,}694\) theorems and lemmas, with no \code{sorry}, no \code{native\_decide}, no \code{set\_option}, and no custom axioms.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+Almost perfect nonlinear (APN) functions on \(\Fq{2^n}\) achieve the minimum possible differential uniformity \(2\), providing optimal resistance against differential cryptanalysis \cite{Nyb94}. The \emph{Big APN Problem} asks whether an APN permutation exists on \(\Fq{2^n}\) for even \(n\ge 8\). In even dimension no quadratic APN function is itself a permutation \cite{SZZ94}, and no APN permutation can contain a nonzero component of algebraic degree at most \(2\) \cite{CSV20}. In dimension six, Browning, Dillon, McQuistan and Wolfe \cite{BDMW10} constructed an APN permutation by applying CCZ-equivalence \cite{CCZ,CP19} to the quadratic Kim function, showing that a quadratic representative can produce a cubic permutation in the same CCZ-class.
+
+In dimension eight, however, exhaustive structural classification has established that no quadratic APN function is CCZ-equivalent to a permutation \cite{ShittuCCZ}, complementing extensive catalogues of millions of quadratic APN classes \cite{Millions,Bellini2800,Bellini3106}. Consequently, any eight-bit APN permutation must be genuinely non-quadratic throughout its CCZ-class, placing cubic polynomials of algebraic degree three at the immediate frontier of the Big APN Problem.
+
+Among cubic monomials on \(\Fq{2^8}\), the exponent \(21 = 2^0 + 2^2 + 2^4\) has binary weight \(3\) and satisfies \(\gcd(21,255)=3\), making \(x^{21}\) the unique cubic monomial invariant under scalar multiplication by the subfield \(\Fq{4}\nz\) (since \((\omega x)^{21} = x^{21}\) for every \(\omega\in\Fq{4}\nz\)). Perturbing \(x^{21}\) by an arbitrary quadratic polynomial \(Q_2\) and an arbitrary \(\F\)-linear polynomial \(L\) produces a \(288\)-bit family of cubic functions over \(\Fq{2^8}\). Because \(x^{21}\) itself is \(3\)-to-\(1\) on \(\Fq{2^8}\nz\), bijectivity is possible only through delicate interaction with \(Q_2\) and \(L\), and the resulting family of \(2^{288}\) functions is vastly beyond naive search. In this paper we resolve the entire family unconditionally.
+
+\begin{theorem}[Main Theorem]\label{thm:main}
+Let \(P:\Fq{2^8}\to\Fq{2^8}\) be any function of the form
+\[
+  P(x) = x^{21} + Q_2(x) + L(x),
+\]
+where \(Q_2:\Fq{2^8}\to\Fq{2^8}\) is homogeneous of algebraic degree at most \(2\) and \(L:\Fq{2^8}\to\Fq{2^8}\) is \(\F\)-linear. If \(P\) is a permutation of \(\Fq{2^8}\), then \(P\) is not APN.
+\end{theorem}
+
+Because the APN and permutation properties are invariant under adding a constant to \(P(x)\) and under nonzero output scaling \(y\mapsto c_0^{-1} y\), Theorem~\ref{thm:main} immediately excludes every function of the form \(c_0 x^{21} + Q_2(x) + L(x) + c\) with \(c_0 \in \Fq{2^8}\nz\) and \(c\in\Fq{2^8}\).
+
+\subsection*{Conceptual overview of the proof}
+A reader encountering a \(2^{288}\)-map nonexistence theorem naturally asks \emph{why} such an enormous family collapses to a finite check without any symmetry hypothesis. Four algebraic mechanisms drive the reduction:
+\begin{enumerate}
+  \item \textbf{Decoupling along \(\Fq{4}\)-lines (\(2^{288}\to 2^{60}\), Sections~\ref{sec:prelim}--\ref{sec:qs}):} Every quadratic monomial \(x^{2^i+2^j}\) splits cleanly according to the parity of \(i+j\). Bijectivity kills \(68\) of the \(128\) odd-parity bits, leaving a \(60\)-bit \(\Fq{4}\)-Hermitian core \(Q_H\). When we take the second-order derivative \(D_{\omega d}D_d P\) along an \(\Fq{4}\)-line, every same-parity quadratic term (\(96\) bits) and every linear term (\(64\) bits) vanishes identically, while \(x^{21}+Q_H\) reproduces itself. Analyzing the resulting component fourth-moment floors erases all \(160\) bits of \((Q_S,L)\) at once, leaving a pure weight-distribution barrier on the \(60\)-bit core \(P_H = x^{21}+Q_H\).
+  \item \textbf{Hermitian determinant and the \(c_{85}\) invariant (\(2^{60}\to 4{,}095\) governing cases, Section~\ref{sec:gzero}):} On the \(85\) projective \(\Fq{4}\)-lines \(\mu_{85}\), each component \(b\cdot P_H\) defines a Hermitian form in \(\Herm_4(\Fq{4})\). An exact five-term trace formula computes its determinant, and summing that determinant against the character \(b^{170}\) annihilates \(48\) of the \(60\) bits identically, leaving a \(12\)-bit invariant \(c_{85}(a_3,a_4) = 1+a_3^{34}+a_3^{136}+a_4^{10}\). This immediately excludes the \(G=(a_3,a_4)=(0,0)\) slice (\(2^{208}\) maps).
+  \item \textbf{Hyperplane-weight rigidity and \(\GL(4,4)\) collapse (\(4{,}095\to 2\) orbits, Section~\ref{sec:lg}):} The governing \(12\)-bit block factors as \(Q_G(u) = u^{64} L_G(u)^2\), splitting nonzero \(G\) into rank~\(2\) (\(1{,}071\) cases, excluded by character orthogonality on \(\ker(L_G^*)\)) and rank~\(4\) (\(3{,}024\) cases). A \(15\)-dimensional \(21\)-hyperplane weight law forces an exact double-counting slack identity requiring at least \(39\) masks to have hyperplane weight zero (\(|M_0|\ge 39\)), while \(\mu_{85}\)-scaling, a self-dual \(\GL(4,4)\) involution, and Frobenius-\(2\) collapse all \(3{,}024\) rank-\(4\) cases to just two orbits.
+  \item \textbf{Symplectic triangle rigidity and RREF slicing (\(48\text{ bits}\to 12\text{ slices}\), Section~\ref{sec:orbits}):} Inside each orbit, an \(8\)-bit gauge symmetry leaves \(M_0\) invariant on a \(40\)-bit quotient \(q_{40}\). Any subset of \(\Fq{4}^4\setminus\{0\}\) with more than \(15+15+6=36\) points must contain a non-coplanar symplectic triangle \((b_1,b_2,b_3)\). Fixing the triangle up to \(\Sp(4,4)\) imposes \(3\times 8 = 24\) linear equations on \(q_{40}\) (of rank \(23\) or \(24\)), cutting \(2^{40}\) down to \(12\) affine slices of \(2^{16}\) leaves each (\(786{,}432\) leaves in total), every one of which is excluded inside the Lean~4 kernel.
+\end{enumerate}
+Figure~\ref{fig:proof} summarizes the complete logical dependency structure.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\resizebox{\linewidth}{!}{\XTwentyOneProofFigure}
+\captionof{figure}{Dependency structure of the proof of Theorem~\ref{thm:main}. Every reduction from the \(Q_S\)-erasure step onward, together with the exhaustive exclusion of all \(786{,}432\) leaves across the \(12\) slices, is kernel-verified in standalone zero-Mathlib Lean~4.15.0.}
+\label{fig:proof}
+\end{minipage}
+\end{center}
+
+\section{Preliminaries and the Rank-68 Bijection Reduction}\label{sec:prelim}
+
+We fix the standard field representation \(\Fq{2^8} = \F[\alpha]/(\alpha^8 + \alpha^4 + \alpha^3 + \alpha^2 + 1)\) (primitive polynomial \code{0x11d}), identifying field elements with integers \(0,\dots,255\) via polynomial bit-packing. The subfield \(\Fq{4} = \{0,1,\omega,\omega^2\}\) is generated by \(\omega = \alpha^{85}\) (encoded as \(214\)) with \(\omega^2 = \omega + 1 = \alpha^{170}\) (encoded as \(215\)), and the multiplicative subgroup of \(85\)th roots of unity is
+\[
+  \mu_{85} = \{u \in \Fq{2^8}\nz : u^{85} = 1\} = \{\alpha^{3k} : 0 \le k < 85\}.
+\]
+Since \(\gcd(3,85)=1\), every nonzero field element factors uniquely as a product \(u\cdot \lambda\) with \(u\in\mu_{85}\) and \(\lambda\in\Fq{4}\nz\), so \(\Fq{2^8}\nz = \mu_{85} \times \Fq{4}\nz\) partitions into \(85\) disjoint \(\Fq{4}\)-lines. We write \(\Tr_{2^a/2^b}(x) = \sum_{j=0}^{a/b-1} x^{2^{bj}}\) for the relative field trace and \(\langle b, y\rangle = \Tr_{256/2}(by)\) for the standard inner product on \(\Fq{2^8}\).
+
+\subsection{Component fourth-moment budget and the threshold 170}
+For a map \(P:\Fq{2^8}\to\Fq{2^8}\), a nonzero output mask \(b\in\Fq{2^8}\nz\), and a nonzero input difference \(d\in\Fq{2^8}\nz\), define the directional derivative \(D_d P(x) = P(x+d)+P(x)\) and the component autocorrelation
+\[
+  \Delta_{b\cdot P}(d) = \sum_{x\in\Fq{2^8}} (-1)^{\Tr_{256/2}(b\cdot D_d P(x))}.
+\]
+The Walsh transform of \(P\) is \(W_P(a,b) = \sum_{x\in\Fq{2^8}} (-1)^{\Tr_{256/2}(ax+bP(x))}\). By Parseval's identity and the Wiener--Khinchin relation, the normalized component fourth moment
+\[
+  s_b(P) := 2^{-12} \sum_{d\in\Fq{2^8}\nz} \Delta_{b\cdot P}(d)^2
+  = 2^{-20} \sum_{a\in\Fq{2^8}} W_P(a,b)^4 - 16
+\]
+measures the deviation of the component \(b\cdot P\) from a bent function (for which \(s_b = 0\)). A function \(P:\Fq{2^8}\to\Fq{2^8}\) is APN if and only if \(\sum_{b\ne 0}\sum_a W_P(a,b)^4 = 2^{25}\cdot 255 = 2^{20}\cdot 8{,}160\) \cite{CCZ,Nyb94}. Subtracting \(16\) for each of the \(255\) nonzero masks \(b\) gives the global APN fourth-moment identity:
+\begin{equation}\label{eq:m4-budget}
+  \sum_{b\in\Fq{2^8}\nz} s_b(P) = 4{,}080.
+\end{equation}
+\begin{remark}[Why the number \(170\) governs the entire proof]\label{rem:170}
+The average value of \(s_b(P)\) across the \(255\) nonzero masks is \(4{,}080 / 255 = 16\). For any balanced (permutation) component of \(x^{21}+Q_2+L\), the fourth-moment values are quantized in steps of \(12\) starting at a minimum floor of \(s_b(P) \ge 12\) (since a balanced function cannot be bent and here \(16 \mid W_P(a,b)\)). If \(a_{\min}\) masks achieve the floor \(s_b = 12\) and the remaining \(255 - a_{\min}\) masks have \(s_b \ge 24\), then \(12 a_{\min} + 24(255 - a_{\min}) \le 4{,}080\) forces \(a_{\min} \ge 170 = \frac{2}{3}\cdot 255\). Every subsequent exclusion in this paper shows that no map in the family can simultaneously push \(170\) of its \(255\) components down to the floor \(12\).
+\end{remark}
+
+\subsection{Decomposition of \texorpdfstring{\(Q_2 + L\)}{Q\_2 + L} and the rank-68 bijection law}
+Every homogeneous quadratic polynomial \(Q_2:\Fq{2^8}\to\Fq{2^8}\) is a unique \(\Fq{2^8}\)-linear combination of the \(\binom{8}{2}=28\) quadratic monomials \(x^{2^i+2^j}\) (\(0\le i<j\le 7\)), giving \(28\times 8 = 224\) binary degrees of freedom, while \(L(x) = \sum_{i=0}^{7} \ell_i x^{2^i}\) has \(8\times 8 = 64\) binary degrees of freedom, for a total of \(288\) bits. Partition the \(28\) quadratic exponents \(e = 2^i+2^j\) according to the parity of \(i+j\):
+\begin{itemize}
+  \item \textbf{Same-parity quadratic exponents (\(12\) monomials, \(96\) bits):} \(i \equiv j \pmod{2}\), comprising
+  \[
+    \{5, 20, 80, 65,\; 17, 68,\; 10, 40, 160, 130,\; 34, 136\}.
+  \]
+  Every same-parity exponent satisfies \(e \equiv 2 \pmod{3}\) (even \(i,j\)) or \(e \equiv 1 \pmod{3}\) (odd \(i,j\)); in particular \(3 \nmid e\). We write \(Q_S\) for this \(96\)-dimensional subspace.
+  \item \textbf{Odd-parity quadratic exponents (\(16\) monomials, \(128\) bits):} \(i \not\equiv j \pmod{2}\), where \(2^i + 2^j \equiv 0 \pmod{3}\) in every case. These \(16\) exponents partition into two \(2\)-cyclotomic cosets modulo \(255\) of size \(8\) each: \(\{3,6,12,24,48,96,192,129\}\) and \(\{9,18,36,72,144,33,66,132\}\). We write \(Q_{\mathrm{odd}}\) for this \(128\)-dimensional subspace.
+\end{itemize}
+Thus every \(P\) in Theorem~\ref{thm:main} decomposes uniquely as \(P(x) = x^{21} + Q_{\mathrm{odd}}(x) + Q_S(x) + L(x)\), illustrated in Figure~\ref{fig:params}.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\linewidth}{!}{\ParameterSpaceFigure}
+\caption{Decomposition of the \(288\)-bit parameter space of \(P(x)=x^{21}+Q_2(x)+L(x)\). Bijectivity eliminates \(68\) of the \(128\) odd-parity bits (Proposition~\ref{prop:rank68}), and second-order \(\Fq{4}\)-derivative annihilation erases all \(160\) bits of \((Q_S,L)\) (Theorem~\ref{thm:qs-erasure}), leaving the \(60\)-bit Hermitian core \(Q_H = Q_{\mathrm{rest}} \oplus G\).}
+\label{fig:params}
+\end{figure}
+
+\begin{proposition}[Rank-68 bijection reduction and null-polarity subspace \(Q_H\)]\label{prop:rank68}
+Suppose \(P(x) = x^{21} + Q_{\mathrm{odd}}(x) + Q_S(x) + L(x)\) is a permutation of \(\Fq{2^8}\). Then:
+\begin{enumerate}
+  \item Every component \(b\cdot P\) (\(b\in\Fq{2^8}\nz\)) satisfies \(16 \mid W_P(a,b)\) for all \(a\in\Fq{2^8}\), and the odd-parity quadratic part \(Q_{\mathrm{odd}}\) must satisfy \(68\) independent homogeneous \(\F\)-linear equations, confining \(Q_{\mathrm{odd}}\) to a \(60\)-dimensional subspace \(Q_H \subset Q_{\mathrm{odd}}\).
+  \item Every \(Q_H\) in this \(60\)-dimensional subspace has the explicit \(8\)-block form
+  \begin{equation}\label{eq:Q60}
+  \begin{aligned}
+    Q_H(u) &= (a_0 u^{24} + a_0^4 u^{33}) + (a_1 u^6 + a_1^{16} u^{36}) + (a_2 u^{48} + a_2^4 u^{129}) \\
+           &\quad + (a_3 u^{96} + a_3^4 u^{66}) + a_4 u^{72} + (a_5 u^9 + a_5^{64} u^{18}) \\
+           &\quad + (a_6 u^{12} + a_6^{16} u^{132}) + (a_7 u^3 + a_7^{64} u^{144}),
+  \end{aligned}
+  \end{equation}
+  parametrized by \((a_0,a_1,a_2,a_3,a_4,a_5,a_6,a_7) \in \Fq{2^8}^7 \times \Fq{16}\) (total \(7\cdot 8 + 4 = 60\) bits), where \(\Fq{16} = \{x\in\Fq{2^8} : x^{16}=x\}\).
+  \item Every \(Q_H\) of the form \eqref{eq:Q60} satisfies the \(\Fq{4}\)-Hermitian null-polarity identity
+  \begin{equation}\label{eq:null-polarity}
+    \Tr_{256/4}\!\bigl(u^{64}\,Q_H(u)\bigr) = 0 \qquad \text{for all } u\in\mu_{85},
+  \end{equation}
+  and every exponent appearing in \(P_H(u) := u^{21} + Q_H(u)\) lies in the three \(2\)-cyclotomic cosets of \(\{1,3,7\} \pmod{85}\).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+Because \(P\) is a permutation, Hermite's criterion requires \(\sum_{x\in\Fq{2^8}} P(x)^k = 0\) for all \(1\le k < 255\), and every component \(b\cdot P\) is balanced. For any \(d\neq 0\), the directional derivative \(D_d P(x) = D_d(x^{21}) + D_d Q_2(x) + L(d)\) is a quadratic map whose bilinear form depends solely on the cubic term \(x^{21}\), namely \(B_{b,d}(x,y) = \Tr_{256/2}(b\cdot (d^{16}(x^4y+xy^4) + d^4(x^{16}y+xy^{16}) + d(x^{16}y^4+x^4y^{16})))\). For \(d\notin\Fq{4}\nz\), this alternating form vanishes identically on the \(4\)-dimensional subspace \(\Fq{4}\oplus\Fq{4} d\), so its rank is at most \(4\); consequently every autocorrelation \(\Delta_{b\cdot P}(d)\) is divisible by \(2^{(8+4)/2}=64\) (or \(16\) for \(d\in\Fq{4}\nz\)), forcing \(16 \mid W_P(a,b)\) everywhere.
+
+To see where the \(68\) linear equations on \(Q_{\mathrm{odd}}\) arise, test the \(\Fq{4}\)-Hermitian pairing \eqref{eq:null-polarity}: multiplying \(Q_{\mathrm{odd}}(u) = \sum c_e u^e\) by \(u^{64}\) and taking \(\Tr_{256/4}\) collects terms whose exponents agree modulo \(85\) up to multiplication by \(4^r\) (\(r\in\{0,1,2,3\}\)). Each of the \(16\) odd-parity exponents \(e\) satisfies \(e+64 \equiv 4^r(e'+64) \pmod{255}\) for a unique partner \(e'\): specifically, \((24,33)\) (\(88\cdot 4 \equiv 97\)), \((6,36)\) (\(70\cdot 16 \equiv 100\)), \((48,129)\) (\(112\cdot 4 \equiv 193\)), \((96,66)\) (\(160\cdot 4 \equiv 130\)), \((9,18)\) (\(73\cdot 64 \equiv 82\)), \((12,132)\) (\(76\cdot 16 \equiv 196\)), and \((3,144)\) (\(67\cdot 64 \equiv 208\)) cancel in pairs with \(8\)-bit coefficients \(a_0,a_1,a_2,a_3,a_5,a_6,a_7\in\Fq{2^8}\). The exponent \(e=72\) pairs with itself (\(136\cdot 16 \equiv 136 \pmod{255}\)), forcing \(a_4^{16} = a_4\) (i.e., \(a_4\in\Fq{16}\), \(4\) bits), while the remaining exponent \(e=192\) satisfies \(192+64=256\equiv 1 \pmod{255}\), which has no cancellation partner and must have coefficient \(0\). Counting eliminated bits gives \(7\cdot 8 + 4 + 8 = 68\) independent equations, leaving \(128 - 68 = 60\) bits in \eqref{eq:Q60}. Direct verification of \eqref{eq:null-polarity} on all \(8\) blocks of \eqref{eq:Q60} and membership of all \(16\) exponents of \(P_H\) in the cosets of \(\{1,3,7\}\pmod{85}\) is kernel-verified in Lean~4 (\code{qh\_60d\_null\_polarity\_and\_three\_term\_trace}).
+\end{proof}
+
+We write \(P_H(u) := u^{21} + Q_H(u)\) for the \(60\)-bit core polynomial determined by \((a_0,\dots,a_7)\). Because every exponent in \(P_H\) is divisible by \(3\), \(P_H(\omega u) = P_H(u)\) for all \(\omega\in\Fq{4}\nz\); hence \(P_H\) is constant on each of the \(85\) \(\Fq{4}\)-lines and is completely determined by its \(85\) values on \(\mu_{85}\).
+
+\section{Second-Order Derivative Annihilation and \texorpdfstring{\(Q_S\)}{Q\_S}-Erasure}\label{sec:qs}
+
+We now show how the \(160\)-dimensional subspace \((Q_S,L)\) disappears completely from the fourth-moment inequality \eqref{eq:m4-budget}.
+
+\begin{lemma}[Second-order \(\Fq{4}\)-derivative annihilation]\label{lem:d2-annih}
+For every \(d\in\Fq{2^8}\) and every \(x\in\Fq{2^8}\),
+\[
+  D_{\omega d} D_d (Q_S + L)(x) = 0
+  \qquad\text{and}\qquad
+  D_{\omega d} D_d P(x) = P_H(d).
+\]
+Furthermore, for every \(c\in\Fq{2^8}\nz\) and \(d\in\Fq{2^8}\setminus\Fq{4}\), the bilinear form associated with \(x\mapsto \Tr_{256/2}(c\cdot D_d(x^{21}))\) has radical \(\Fq{4}\oplus\Fq{4} d\) of \(\F\)-dimension \(4\).
+\end{lemma}
+
+\begin{proof}
+For any linear term \(x^{2^i}\), the first derivative \(D_d(x^{2^i}) = d^{2^i}\) is constant, so \(D_{\omega d} D_d(x^{2^i}) = 0\). For any quadratic monomial \(x^{2^i+2^j}\), expanding the four-point sum over the affine \(\Fq{4}\)-plane \(\{x,\; x+d,\; x+\omega d,\; x+\omega^2 d\}\) (Figure~\ref{fig:d2-strata}(a)) gives
+\[
+  D_{\omega d} D_d(x^{2^i+2^j}) = \bigl(\omega^{2^i}\cdot 1 + 1\cdot\omega^{2^j}\bigr)\,d^{2^i+2^j}
+  = \bigl(\omega^{2^i} + \omega^{2^j}\bigr)\,d^{2^i+2^j}.
+\]
+Because \(\omega^2 = \omega + 1\) and \(\omega^4 = \omega\), \(\omega^{2^k}\) depends only on the parity of \(k\): it equals \(\omega\) for even \(k\) and \(\omega^2\) for odd \(k\). Hence:
+\begin{itemize}
+  \item If \(i \equiv j \pmod{2}\) (every monomial of \(Q_S\)), then \(\omega^{2^i} = \omega^{2^j}\), so \(\omega^{2^i}+\omega^{2^j}=0\) and \(D_{\omega d}D_d(Q_S)\equiv 0\).
+  \item If \(i \not\equiv j \pmod{2}\) (every monomial of \(Q_H\)), then \(\{\omega^{2^i},\omega^{2^j}\} = \{\omega,\omega^2\}\), whose sum is \(\omega+\omega^2 = 1\), so \(D_{\omega d}D_d(Q_H)(x) = Q_H(d)\).
+\end{itemize}
+Finally, for \(x^{21} = x^{1}\cdot x^4\cdot x^{16}\), each factor \(x, x^4, x^{16}\) is \(\Fq{4}\)-linear (since \(4\equiv 16\equiv 1\pmod{3}\)), so \((x+\lambda d)^{21} = (x+\lambda d)(x^4+\lambda d^4)(x^{16}+\lambda d^{16})\) for \(\lambda\in\Fq{4}\). Summing over \(\lambda\in\{0,1,\omega,\omega^2\}\) multiplies the \(x^0, x^1, x^2\)-degree terms in \(\lambda\) by \(\sum_{\lambda\in\Fq{4}} \lambda^k\), which vanishes for \(k\in\{0,1,2\}\) and equals \(1+1+1 = 1\) for \(k=3\), leaving \(D_{\omega d}D_d(x^{21}) = d^{21}\). Summing the pieces yields \(D_{\omega d}D_d P(x) = P_H(d)\).
+\end{proof}
+
+\subsection{Orientation trichotomy and the six weight strata of \texorpdfstring{\(P_H\)}{P\_H}}
+Fix a nonzero mask \(b\in\Fq{2^8}\nz\). Because \(b\cdot D_d P\) is quadratic with a \(4\)-dimensional radical \(\Fq{4}\oplus\Fq{4} d\) for \(d\notin\Fq{4}\nz\), its autocorrelation \(\Delta_{b\cdot P}(d)\) is nonzero if and only if \(b\cdot D_d P\) is constant on every coset of \(\Fq{4}\oplus\Fq{4} d\), in which case \(|\Delta_{b\cdot P}(d)| = 64\). On the \(2\)-dimensional sub-plane \(\Fq{4} d\), Lemma~\ref{lem:d2-annih} fixes the parity of the sum of \(b\cdot P\) to be \(\Tr_{256/2}(b\cdot P_H(d))\), completely independent of \(Q_S\) and \(L\). The interaction between \(P_H\) and \(Q_S\) on the complementary \(2\)-dimensional space \(\Fq{4}\) is captured by two \(\Fq{4}\)-line orientation vectors \(a_H(b)\in\Fq{2^8}\) and \(a_S(b)\in\Fq{2^8}\), which generate a three-vector \(\Fq{4}\)-orientation tuple \((g_1(a_H,a_S), g_2(a_H,a_S), g_3(a_H,a_S))\) governing \(M_b(P)\).
+
+\begin{lemma}[\(M_b\) orientation trichotomy]\label{lem:mb-trich}
+For all \(a_H \in \Fq{2^8}\nz\) and all \(a_S \in \Fq{2^8}\), exactly one of the following three regimes holds:
+\begin{enumerate}
+  \item If \(a_S = 0\), then \((g_1,g_2,g_3) = (a_H, \omega^2 a_H, \omega a_H)\) spans the \(\Fq{4}\)-line \(\Fq{4} a_H\).
+  \item If \(a_S \in (\Fq{4} a_H)\nz\), then exactly one of \(g_1,g_2,g_3\) vanishes, and the remaining two are equal and nonzero in \(\Fq{4} a_H\).
+  \item If \(a_S \notin \Fq{4} a_H\), then \(g_1,g_2,g_3\) are all nonzero, lie outside \(\Fq{4} a_H\), and satisfy \(g_1 \neq g_2\).
+\end{enumerate}
+\end{lemma}
+
+This trichotomy is verified exhaustively over all \(255\times 256\) pairs \((a_H,a_S)\) in Lean~4 (\code{mb\_orientation\_trichotomy\_all\_gf256}). Its consequence is stark: whenever \(a_S\) leaves the \(\Fq{4}\)-line of \(a_H\) (the \(c_{\mathrm{out}}\) stratum below), the balanced-coset sum forces \(s_b(P) \ge 24\) (strictly above the APN average \(16\)), regardless of how \(Q_S\) and \(L\) are chosen! Thus \(Q_S\) can only \emph{increase} the fourth-moment cost outside \(M_H^\perp\), never lower it below the floor set by \(P_H\).
+
+To quantify the floor set by \(P_H\), define for each \(b\in\Fq{2^8}\nz\) the \(\mu_{85}\)-weight
+\begin{equation}\label{eq:wt85}
+  w_{85}(P_H, b) := \bigl|\{u\in\mu_{85} : \Tr_{256/2}(b\cdot P_H(u)) = 1\}\bigr|.
+\end{equation}
+Let \(Z_\lambda(P_H) \subseteq \Fq{2^8}\nz\) denote the set of \(\lambda\)-degenerate masks where the Hermitian residual parameter \(z_\lambda(b)\) hits the line constant \(c\in\Fq{4}\nz\) (Section~\ref{sec:gzero}). By the \(15\)-dimensional weight law (Theorem~\ref{thm:15d}), whenever \(P_H\) is zero-free on \(\mu_{85}\), every nonzero mask \(b\) falls into exactly one of six strata, summarized in Table~\ref{tab:strata} and Figure~\ref{fig:d2-strata}(b).
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Stratum count & Regime & \(w_{85}(P_H,b)\) & \(x_b = \frac{40-w_{85}}{8}\) & Parity \(b_3\) & Floor on \(s_b(P)\) & In \(\mathrm{score}(P_H)\)? \\
+\midrule
+\(N_{12}(P_H)\) & \(b\notin Z_\lambda\) & \(48\) & \(-1\) & \(0\) & \(12\) & Yes \\
+\(n_{40,\mathrm{nz}}(P_H)\) & \(b\notin Z_\lambda\) & \(40\) & \(0\) & \(1\) & \(36\) & No \\
+\(n_{32}(P_H)\) & \(b\notin Z_\lambda\) & \(32\) & \(+1\) & \(0\) & \(60\) & No \\
+\midrule
+\(n_{-2}(P_H)\) & \(b\in Z_\lambda\) & \(56\) & \(-2\) & \(1\) & \(12\) & Yes \\
+\(z_0(P_H)\) & \(b\in Z_\lambda\) & \(40\) & \(0\) & \(1\) & \(12\) & Yes \\
+\(n_{+2}(P_H)\) & \(b\in Z_\lambda\) & \(24\) & \(+2\) & \(1\) & \(36\) (Lemma~\ref{lem:xplus2}) & No \\
+\bottomrule
+\end{tabular}
+\caption{The six weight strata of a zero-free \(60\)-bit core map \(P_H\) across \(\Fq{2^8}\nz\) (summing to \(255\)). Only the three strata \((N_{12}, n_{-2}, z_0)\) can attain the minimum fourth-moment floor \(s_b = 12\).}
+\label{tab:strata}
+\end{table}
+
+\begin{lemma}[Exclusion of \(x_b = +2\) from \(s_b = 12\)]\label{lem:xplus2}
+No mask \(b \in Z_\lambda(P_H)\) with \(x_b = +2\) (i.e., \(w_{85}(P_H,b) = 24\)) can attain the minimum fourth-moment floor \(s_b(P) = 12\); every such mask contributes at least \(36\) to \eqref{eq:m4-budget}.
+\end{lemma}
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\linewidth}{!}{\DerivativeAndStrataFigure}
+\caption{(a) Second-order derivative cancellation on an \(\Fq{4}\)-plane, showing why \(D_{\omega d}D_d(Q_S+L)\equiv 0\) while \(D_{\omega d}D_d(x^{21}+Q_H)=P_H(d)\). (b) The six weight strata of \(P_H\), their fourth-moment floors, and the parity indicator \(b_3 = \lfloor w_{85}/8\rfloor \bmod 2\).}
+\label{fig:d2-strata}
+\end{figure}
+
+This lemma is verified over all \(256\) masks and all \(21\) \(\Fq{4}\)-lines in Lean~4 (\code{x21\_zlam\_x\_plus2\_never\_s12}). Combining Lemma~\ref{lem:mb-trich}, the balanced-coset bounds on the eight orientation strata \((a_{-1},a_0,a_{+1},z_{-2},z_0,z_{+2},z_{\mathrm{and}},c_{\mathrm{out}})\) (where \(a_k, z_k\) count masks inside \(M_H^\perp\) with \(x_b=k\), \(z_{\mathrm{and}}\) counts doubly-degenerate masks contributing \(\ge 132\), and \(c_{\mathrm{out}}\) counts masks outside \(M_H^\perp\) contributing \(\ge 24\)), and Lemma~\ref{lem:xplus2} yields the unconditional erasure of \((Q_S,L)\).
+
+\begin{theorem}[\(Q_S\)-Erasure Master Reduction]\label{thm:qs-erasure}
+Suppose \(P = x^{21} + Q_H + Q_S + L\) is an APN permutation of \(\Fq{2^8}\). Partitioning \(\Fq{2^8}\nz\) into the eight orientation strata satisfies
+\[
+  12 a_{-1} + 36 a_0 + 60 a_{+1} + 12 z_{-2} + 12 z_0 + 36 z_{+2} + 132 z_{\mathrm{and}} + 24 c_{\mathrm{out}} \le 4{,}080
+\]
+with \(a_{-1} \le N_{12}(P_H)\), \(z_{-2} \le n_{-2}(P_H)\), and \(z_0 \le z_0(P_H)\). Consequently, independently of all \(160\) bits of \((Q_S,L)\), the \(60\)-bit core map \(P_H = x^{21}+Q_H\) satisfies
+\begin{equation}\label{eq:score-170}
+  \mathrm{score}(P_H) := N_{12}(P_H) + n_{-2}(P_H) + z_0(P_H) \ge 170,
+\end{equation}
+and in particular \(N_{12}(P_H) + |Z_\lambda(P_H)| \ge 170\). Moreover, writing \(N_{192}\) and \(N_{64}\) for the counts of components \(b\cdot P\) attaining autocorrelation-squared levels \(448\) and \(832\) respectively, and \(|Z_E|\) for the \(Q_S\)-vanishing count,
+\begin{equation}\label{eq:diff-170}
+  170 + N_{64} \le N_{192} \le N_{64} + |Z_\lambda(P_H)| + |Z_E|,
+  \qquad\text{with}\quad |Z_E| \le 139.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Subtracting \(12\cdot 255 = 3{,}060\) from the stratum inequality yields
+\[
+  24 a_0 + 48 a_{+1} + 24 z_{+2} + 120 z_{\mathrm{and}} + 12 c_{\mathrm{out}} \le 1{,}020.
+\]
+Dividing by \(12\) gives \(2 a_0 + 4 a_{+1} + 2 z_{+2} + 10 z_{\mathrm{and}} + c_{\mathrm{out}} \le 85\). Adding \(a_{-1} + z_{-2} + z_0\) and using \(a_{-1}+a_0+a_{+1}+z_{-2}+z_0+z_{+2}+z_{\mathrm{and}}+c_{\mathrm{out}} = 255\) yields
+\[
+  170 + a_0 + 3 a_{+1} + z_{+2} + 9 z_{\mathrm{and}} \le a_{-1} + z_{-2} + z_0 \le N_{12}(P_H) + n_{-2}(P_H) + z_0(P_H),
+\]
+proving \eqref{eq:score-170} (Lean~4: \code{x21\_qs\_erasure\_master\_reduction\_all\_2\_288}).
+
+For \eqref{eq:diff-170}, the lower bound \(170 + N_{64} \le N_{192}\) follows directly from \(448 N_{192} + 640 N_{128} + 832 N_{64} \le 2\cdot 255\cdot 256\) with \(N_{192}+N_{128}+N_{64}=255\): subtracting \(640\cdot 255\) gives \(192(N_{64}-N_{192}) \le -32{,}640 = -192\cdot 170\) (Lean~4: \code{x21\_apn\_bijection\_n192\_minus\_n64\_ge\_170}). For the upper bound \(|Z_E| \le 139\), decomposing the \(88\)-dimensional \(c\)-conjugation invariant of \(Q_S\) into \(40\mathrm{D}\) \(E_{\mathrm{even}}\) and \(48\mathrm{D}\) \(E_{\mathrm{odd}}\) on \(\mu_{85} \cong \mu_{17}\times\mu_5\) factors \(E_{\mathrm{even}}(y,z)\) as a trinomial \(A(y) + B(y)z^2 + C(y)z^3\) on each of the \(17\) \(\mu_5\)-cosets. On any coset where the trinomial does not vanish identically, it has at most \(2\) roots in \(\mu_5\), and having \(2\) roots forces \(B^{16}C = BC^{16}\), a degree-\(6\) polynomial condition in \(y\in\mu_{17}\). Consequently at most \(n_5 \le 1\) coset vanishes identically (\(5\) roots) and at most \(n_2 \le 6\) cosets carry \(2\) roots, leaving \(n_1 \le 17 - n_5 - n_2\) cosets with at most \(1\) root each; hence \(E_{\mathrm{even}}\) has at most \(5 n_5 + 2 n_2 + n_1 \le 5(1) + 2(6) + 10 = 27\) zeros, which yields \(|Z_E| \le 85 + 2\cdot 27 = 139\) (Lean~4: \code{x21\_eeven\_owl\_deg6\_global\_and\_10coset\_bounds}).
+\end{proof}
+
+We also record \(z_{\mathrm{ph}} := |\{u\in\mu_{85} : P_H(u)=0\}|\). Any \(\mu_{85}\)-zero \(u\) gives \(D_{\omega u}D_u P \equiv 0\) by Lemma~\ref{lem:d2-annih}, meaning \(P\) is affine on every coset of \(\Fq{4} u\) and immediately violates the APN condition (since every nonzero output difference on \(\Fq{4} u\) is hit four times); moreover, \(z_{\mathrm{ph}}\) enters the bit-\(3\) identity below with a stiff \(+16 z_{\mathrm{ph}}\) penalty.
+
+\section{The Bit-3 Identity, \texorpdfstring{\(\Herm_4(\Fq{4})\)}{Herm\_4(F\_4)} Determinant, and Exclusion of \texorpdfstring{\(G=0\)}{G=0}}\label{sec:gzero}
+
+Fix a \(60\)-bit tuple \(c = (a_0,\dots,a_7) \in \Fq{2^8}^7 \times \Fq{16}\) defining \(P_H\). For every nonzero mask \(b\in\Fq{2^8}\nz\), define the bit-\(3\) parity indicator of \(w_{85}(P_H,b)\):
+\[
+  b_3(P_H, b) := \bigl\lfloor w_{85}(P_H, b) / 8 \bigr\rfloor \bmod 2 \in \{0,1\}.
+\]
+Inspecting Table~\ref{tab:strata} shows immediately why \(b_3\) is so informative: \(b_3(P_H,b) = 1\) holds precisely on the four odd-multiple-of-\(8\) strata \(w_{85}\in\{24, 40, 56\}\), so
+\begin{equation}\label{eq:wtb3}
+  \wt(b_3) := \sum_{b\in\Fq{2^8}\nz} b_3(P_H,b) = n_{40,\mathrm{nz}} + n_{-2} + z_0 + n_{+2} = n_{40,\mathrm{nz}} + |Z_\lambda(P_H)|.
+\end{equation}
+
+\begin{lemma}[Exact bit-\(3\) master identity]\label{lem:bit3}
+For every \(60\)-bit map \(P_H\), let \(z_{\mathrm{ph}} = |\{u\in\mu_{85} : P_H(u)=0\}|\). Then
+\begin{equation}\label{eq:bit3-master}
+  2\,\mathrm{score}(P_H) + 16\,z_{\mathrm{ph}} + \wt(b_3) = 340 + 2\,(z_0 + n_{+2}).
+\end{equation}
+In particular, if \(\mathrm{score}(P_H) \ge 170\), then
+\begin{equation}\label{eq:bit3-bound}
+  16\,z_{\mathrm{ph}} + \wt(b_3) \le 2\,(z_0 + n_{+2}) \le 2\,|Z_\lambda(P_H)|.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Summing \(w_{85}(P_H,b)\) over all \(b\in\Fq{2^8}\nz\) double-counts the \(85 - z_{\mathrm{ph}}\) nonzero outputs \(P_H(u)\) (\(u\in\mu_{85}\)), each of which satisfies \(\Tr_{256/2}(b\cdot P_H(u))=1\) for exactly \(128\) masks \(b\):
+\[
+  48 N_{12} + 40 n_{40,\mathrm{nz}} + 32 n_{32} + 56 n_{-2} + 40 z_0 + 24 n_{+2} + 128 z_{\mathrm{ph}} = 128\cdot 85.
+\]
+Subtracting \(32(N_{12} + n_{40,\mathrm{nz}} + n_{32} + n_{-2} + z_0 + n_{+2}) = 32\cdot 255\) and dividing by \(8\) yields
+\[
+  2 N_{12} + n_{40,\mathrm{nz}} + 3 n_{-2} + z_0 - n_{+2} + 16 z_{\mathrm{ph}} = 340.
+\]
+Rewriting the left-hand side via \(2 N_{12} + 3 n_{-2} + z_0 - n_{+2} + n_{40,\mathrm{nz}} = 2(N_{12}+n_{-2}+z_0) + (n_{40,\mathrm{nz}}+n_{-2}+z_0+n_{+2}) - 2(z_0+n_{+2})\) gives \eqref{eq:bit3-master} (Lean~4: \code{x21\_60d\_score\_bit3\_exact\_identity}).
+\end{proof}
+
+\begin{remark}[Why Lemma~\ref{lem:bit3} is a sharp global bottleneck]
+When \(Z_\lambda = \emptyset\), the right-hand side of \eqref{eq:bit3-bound} is \(0\), so achieving \(\mathrm{score}(P_H)\ge 170\) forces \(\wt(b_3) = 0\) identically — i.e., \(b_3(P_H,b)\) must vanish for \emph{every single} \(b\in\Fq{2^8}\nz\)! Even a single witness \(b\) with \(b_3(P_H,b)=1\) drops \(\mathrm{score}(P_H)\) to at most \(169\).
+\end{remark}
+
+\subsection{The five-term \texorpdfstring{\(\Herm_4(\Fq{4})\)}{Herm\_4(F\_4)} determinant and universal \texorpdfstring{\(c_{85}\)}{c\_85} invariant}
+To evaluate \(b_3(P_H,b)\) algebraically across all \(2^{60}\) maps at once, observe that on \(\mu_{85}\) (\(u^{85}=1\)), every term of \(\Tr_{256/2}(b\cdot P_H(u))\) reduces by Frobenius invariance of \(\Tr_{256/2}\) to a sum over the three exponents \(u^{21}\), \(u^3\), and \(u^9\):
+\[
+  \Tr_{256/2}\bigl(b\cdot P_H(u)\bigr)
+  = \Tr_{256/2}\bigl(b\,u^{21} + C_3(b)\,u^3 + C_9(b)\,u^9\bigr),
+\]
+where \(C_3(b)\) and \(C_9(b)\) are explicit \(\F\)-linear functions of \(b\) depending linearly on \((a_0,\dots,a_7)\) (written out in full in Appendix~\ref{app:params}). Viewing \(\Fq{2^8}\cong\Fq{4}^4\), the map \(u\mapsto \Tr_{256/2}(c\,u^{21} + c_3 u^3 + c_9 u^9)\) is a Hermitian quadratic form \(H(c_3, c_9)\in\Herm_4(\Fq{4})\) (since \(u^{21} = u^{1+4+16}\) and \(u^3 = u^{1+2}\), \(u^9 = u^{1+8}\) pair conjugate coordinates under \(u\mapsto u^4\)). Over \(\Fq{4}\), a Hermitian matrix \(H\in\Herm_4(\Fq{4})\) has weight \(w_{85}\) an \emph{even} multiple of \(8\) (\(32\) or \(48\)) if and only if \(\det H = 0\) in \(\F\), and an \emph{odd} multiple of \(8\) (\(24, 40,\) or \(56\)) if and only if \(\det H = 1\). Thus \(b_3(P_H,b) = \det H(C_3(b), C_9(b))\).
+
+\begin{theorem}[Five-term \(\Herm_4(\Fq{4})\) determinant formula]\label{thm:det5}
+For every pair \((c_3, c_9)\in\Fq{2^8}^2\) (all \(65{,}536\) Hermitian forms in \(\Herm_4(\Fq{4})\)), the determinant \(\det H(c_3, c_9) \in \F\) coincides identically with the five-term trace formula
+\begin{equation}\label{eq:det5}
+  \det_5(c_3, c_9)
+  = \Tr_{4/2}(c_3^{85}) + \Tr_{4/2}(c_9^{85}) + \Tr_{16/2}(c_3^{17} c_9^{136})
+    + \Tr_{256/2}(c_3 c_9^{28}) + \Tr_{256/2}(c_3^{37} c_9^{16}).
+\end{equation}
+\end{theorem}
+
+Equation~\eqref{eq:det5} is verified identically over all \(65{,}536\) pairs \((c_3, c_9)\in\Fq{2^8}^2\) in Lean~4 (\code{det5Fast\_eq}). Notice a crucial structural feature of \eqref{eq:det5}: every monomial in \((c_3, c_9)\) has total \(\F\)-algebraic degree exactly \(4\)! Indeed, the binary weights of the exponent pairs are \(\wt_2(85)=4\), \(\wt_2(17)+\wt_2(136)=2+2=4\), \(\wt_2(1)+\wt_2(28)=1+3=4\), and \(\wt_2(37)+\wt_2(16)=3+1=4\). Because \(C_3(b)\) and \(C_9(b)\) are \(\F\)-linear in \(b\), substituting them into \(\det_5\) yields a degree-\(4\) Boolean polynomial in \(b\in\Fq{2^8}\).
+
+Multiplying by \(b^{170}\) (which itself has binary weight \(\wt_2(170)=4\)) and summing over all \(b\in\Fq{2^8}\nz\) extracts strictly the coefficient of \(b^{255}\) — i.e., the \(b^{85}\)-component of \(\det_5(C_3(b), C_9(b))\). In that extraction, every single one of the \(48\) bits in \((a_0,a_1,a_2,a_5,a_6,a_7)\) cancels identically!
+
+\begin{theorem}[Universal \(c_{85}\) invariant across all \(2^{60}\) maps]\label{thm:c85}
+For every valid \(60\)-bit coefficient tuple \((a_0,\dots,a_7) \in \Fq{2^8}^7 \times \Fq{16}\),
+\begin{equation}\label{eq:c85}
+  \sum_{b\in\Fq{2^8}\nz} \mathbf{1}\bigl[b_3(P_H, b) = 1\bigr]\,b^{170}
+  = 1 + a_3^{34} + a_3^{136} + a_4^{10} \in \Fq{4}.
+\end{equation}
+\end{theorem}
+
+Theorem~\ref{thm:c85} is verified universally over all \(2^{60}\) maps in Lean~4 (\code{x21\_60d\_c85\_exact\_formula\_all\_2\_60}). We denote the right-hand side of \eqref{eq:c85} by \(c_{85}(a_3,a_4)\) and call \(G = (a_3,a_4) \in \Fq{2^8}\times\Fq{16}\) the governing \(12\)-bit component, corresponding to the polynomial
+\[
+  Q_G(a_3, a_4, u) := a_3 u^{96} + a_3^4 u^{66} + a_4 u^{72}.
+\]
+
+\begin{corollary}[Unconditional exclusion of \(G = 0\)]\label{cor:gzero}
+No APN permutation of the form \(x^{21} + Q_H + Q_S + L\) has \((a_3,a_4) = (0,0)\). This excludes all \(2^{48}\cdot 2^{160} = 2^{208}\) maps with \(G = 0\).
+\end{corollary}
+
+\begin{proof}
+When \((a_3,a_4) = (0,0)\), the governing block \(Q_G\) vanishes identically, so \(Z_\lambda(P_H) = \emptyset\) (hence \(z_0 = n_{+2} = 0\)). By Theorem~\ref{thm:c85}, \(\sum_{b\ne 0} \mathbf{1}[b_3(P_H,b)=1]\,b^{170} = 1 \neq 0\), which forces \(\wt(b_3) \ge 1\) (Lean~4: \code{x21\_G\_zero\_all\_2\_48\_wtb3\_pos}). By Lemma~\ref{lem:bit3}, \(2\,\mathrm{score}(P_H) \le 340 - \wt(b_3) \le 339\), so \(\mathrm{score}(P_H) \le 169 < 170\), contradicting Theorem~\ref{thm:qs-erasure}.
+\end{proof}
+
+\section{The \texorpdfstring{\(L_G\)}{L\_G} Factorization, Hyperplane-Weight Law, Exclusion of \texorpdfstring{\(\rk(G)=2\)}{rank(G)=2}, and \texorpdfstring{\(\GL(4,4)\)}{GL(4,4)} Collapse}\label{sec:lg}
+
+With \(G = (a_3,a_4) \neq (0,0)\) established, we examine why the \(12\)-bit block \(Q_G(a_3,a_4,u) = a_3 u^{96} + a_3^4 u^{66} + a_4 u^{72}\) controls the entire remainder of the problem. Over \(\Fq{2^8}\), multiplying by \(u^{191} = u^{-64}\) leaves exponents \(32, 2, 8\) — all even powers of \(2\)! Consequently, \(Q_G\) factors identically as a twisted square of an \(\Fq{4}\)-linear map:
+\begin{equation}\label{eq:LG}
+  Q_G(a_3, a_4, u) = u^{64}\,L_G(a_3, a_4, u)^2,
+  \qquad
+  L_G(a_3, a_4, u) := a_3^{128} u^{16} + a_4^{128} u^4 + a_3^2 u.
+\end{equation}
+Its \(\Tr_{256/2}\)-adjoint is the \(\Fq{4}\)-linear map \(L_G^*(a_3, a_4, b) = a_3^8 b^{16} + a_4^{32} b^{64} + a_3^2 b\). Because \(L_G\) is \(\Fq{4}\)-linear on \(\Fq{4}^4\), its \(\Fq{4}\)-rank lies in \(\{0,1,2,3,4\}\); furthermore, the Hermitian symmetry of \(a_3 u^{96}+a_3^4 u^{66}+a_4 u^{72}\) makes \(L_G\) alternating, forcing its \(\Fq{4}\)-rank (equivalently the \(\F\)-rank \(\rk(G)\) of the associated form) to be even: \(\rk(G) \in \{0, 2, 4\}\).
+
+\begin{lemma}[Rank and \(c_{85}\) trichotomy on \(G\)]\label{lem:g-trich}
+Across all \(4{,}096\) pairs \((a_3, a_4)\in\Fq{2^8}\times\Fq{16}\), the rank \(\rk(G) \in \{0,2,4\}\) and the invariant \(c_{85}(a_3,a_4) \in \Fq{4}\) partition the \(4{,}096\) pairs into exactly three classes:
+\begin{center}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\(\rk(G)\) & Count of \((a_3,a_4)\) & Values of \(c_{85}(a_3,a_4)\) & Maps in \(Q_H\times Q_S\times L\) \\
+\midrule
+\(0\) & \(1\) & \(1\) & \(2^{208}\) \\
+\(2\) & \(1{,}071\) & \(1\) & \(1{,}071 \times 2^{208}\) \\
+\(4\) & \(3{,}024\) & \(0,\;\omega,\;\omega^2\) (\(1{,}008\) each) & \(3{,}024 \times 2^{208}\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular, for \((a_3,a_4)\neq (0,0)\), \(\rk(G) = 2\) if and only if \(c_{85}(a_3,a_4) = 1\).
+\end{lemma}
+
+This trichotomy is verified exhaustively over all \(4{,}096\) pairs in Lean~4 (\code{x21\_G4096\_rank\_and\_c85\_trichotomy}).
+
+\subsection{The 15-dimensional 21-hyperplane weight law}
+For any \(c\in\Fq{4}\nz\) and any Hermitian pair \((c_3,c_9)\in\Fq{2^8}^2\) satisfying the null-polarity condition \(\Tr_{256/2}(c_3 + c_9) = 0\) (\(2^{15} = 32{,}768\) admissible pairs), we examine not only the global \(\mu_{85}\)-weight \(w_{85}(c; c_3, c_9)\) over all \(85\) projective points, but also its restriction \(\wt_H(c; c_3, c_9; a)\) to each of the \(21\) projective \(\Fq{4}\)-hyperplanes
+\[
+  H_a := \bigl\{u\in\mu_{85} : \Tr_{256/4}(a u) = 0\bigr\} \qquad (|H_a| = 21),
+\]
+indexed by nonzero \(a \in \Pi_1^\times := \{a\in\Fq{2^8}\nz : \Tr_{256/4}(a)=0\}\) modulo \(\Fq{4}\nz\).
+
+\begin{theorem}[15-dimensional 21-hyperplane weight law]\label{thm:15d}
+For every \(c\in\Fq{4}\nz\), every \((c_3,c_9)\in\Fq{2^8}^2\) with \(\Tr_{256/2}(c_3+c_9)=0\), and every \(a\in\Pi_1^\times\), the global weight \(w_{85}\) and hyperplane weight \(\wt_H\) satisfy \(\wt_H \in \{0,8,12,16\}\) and obey the exact compatibility table:
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Regime & Global weight \(w_{85}\) & Allowed hyperplane weights \(\wt_H\) & Can \(\wt_H = 0\)? \\
+\midrule
+\(b\in Z_\lambda\) (\(z_\lambda = c\)) & \(24\) & \(\{0, 8\}\) & Yes \\
+\(b\notin Z_\lambda\) (\(z_\lambda \neq c\)) & \(32\) & \(\{0, 8\}\) & Yes \\
+\(b\in Z_\lambda\) (\(z_\lambda = c\)) & \(40\) & \(\{0, 8, 16\}\) & Yes \\
+\(b\notin Z_\lambda\) (\(z_\lambda \neq c\)) & \(40\) & \(\{8, 12\}\) & No \\
+\(b\notin Z_\lambda\) (\(z_\lambda \neq c\)) & \(48\) & \(\{8, 12, 16\}\) & No \\
+\(b\in Z_\lambda\) (\(z_\lambda = c\)) & \(56\) & \(\{8, 16\}\) & No \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+
+Theorem~\ref{thm:15d} is verified exhaustively across all \(32{,}768 \times 21\) instances (exploiting Frobenius-\(4\) orbit representatives) in Lean~4 (\code{x21\_15d\_wt85\_and\_wtH\_21planes\_exact\_all\_32768}). Notice two immediate consequences visible directly from the table:
+\begin{enumerate}
+  \item Every mask with \(\wt_H = 0\) must lie in one of the top three rows \((n_{+2}, n_{32}, z_0)\), so \(M_0 \le n_{+2} + n_{32} + z_0\).
+  \item Inside \(Z_\lambda\), \(\wt_H\) is always divisible by \(8\) (\(\{0,8,16\}\)); the value \(\wt_H = 12\) can occur only outside \(Z_\lambda\).
+\end{enumerate}
+
+\subsection{Exclusion of all \texorpdfstring{\(1{,}071\)}{1,071} rank-2 values of \texorpdfstring{\(G\)}{G}}
+When \(\rk(G) = 2\), the adjoint \(L_G^*\) is singular with a \(4\)-dimensional \(\F\)-kernel \(\ker(L_G^*)\) (\(15\) nonzero masks). Evaluating character orthogonality on \(\ker(L_G^*)\) forces a uniform ceiling on \(|Z_\lambda(P_H)|\) that falls just short of the \(31\) masks required by \eqref{eq:diff-170}.
+
+\begin{theorem}[Unconditional exclusion of \(\rk(G)=2\)]\label{thm:rk2}
+Let \(P_H = x^{21} + Q_H\) be any zero-free \(60\)-bit map with \(\rk(G) = 2\) (equivalently \((a_3,a_4)\neq (0,0)\) and \(c_{85}(a_3,a_4)=1\)). Then
+\[
+  16\,|Z_\lambda(P_H)| + 880 \le 1{,}360,
+  \qquad\text{so}\quad |Z_\lambda(P_H)| \le 30.
+\]
+Consequently, \(|Z_\lambda(P_H)| + |Z_E| \le 30 + 139 = 169 < 170\), contradicting \eqref{eq:diff-170}. No APN permutation exists for any of the \(1{,}071 \times 2^{208}\) maps with \(\rk(G)=2\).
+\end{theorem}
+
+Theorem~\ref{thm:rk2} is formally proved in Lean~4 (\code{x21\_rk2\_zlam\_le\_30\_all\_1071\_times\_pow48} and \code{x21\_rk2\_all\_1071\_times\_pow208\_unconditional\_kill}).
+
+\subsection{Rank-4 slack identity and \texorpdfstring{\(\GL(4,4)\)}{GL(4,4)} orbit collapse}
+Only the \(3{,}024\) rank-\(4\) pairs \((a_3,a_4)\) with \(c_{85}\in\{0,\omega,\omega^2\}\) remain. Because \(L_G^*\) is now \emph{invertible}, every nonzero mask \(b\in\Fq{2^8}\nz\) selects a canonical projective hyperplane \(H_{L_G^*(b)}\) of \(21\) points in \(\mu_{85}\), defining a canonical hyperplane weight \(\wt_H(P_H, b) \in \{0,8,12,16\}\). Let
+\[
+  M_t(P_H) := \bigl|\{b\in\Fq{2^8}\nz : \wt_H(P_H, b) = t\}\bigr|
+  \qquad (t \in \{0, 8, 12, 16\}).
+\]
+Because \(L_G^*\) is a bijection on \(\Fq{2^8}\nz\), summing \(\wt_H(P_H, b)\) over all \(255\) masks \(b\) double-counts the hyperplane incidences across the \(85\) points of \(\mu_{85}\), yielding an exact linear relation that pins down every parameter simultaneously.
+
+\begin{theorem}[Rank-4 slack identity and forced bounds]\label{thm:slack}
+Suppose \(P_H = x^{21}+Q_H\) is zero-free on \(\mu_{85}\), has \(\rk(G)=4\), and arises from an APN permutation \(P = P_H + Q_S + L\) (hence satisfies \(\mathrm{score}(P_H)\ge 170\) and \eqref{eq:diff-170} with \(|Z_E|\le 139\)). Then the double-counting identity \(\sum_{b\ne 0} \wt_H(P_H,b) = 32(85 - |Z_\lambda(P_H)|)\) rearranges into the exact slack identity
+\begin{equation}\label{eq:slack}
+  M_{12} + 2 M_{16} + 7|Z_\lambda| + n_{40,\mathrm{nz}} + 2 n_{+2}
+  + 2\bigl((n_{+2}+n_{32}+z_0) - M_0\bigr) = 340.
+\end{equation}
+Combined with \eqref{eq:bit3-bound} and \eqref{eq:diff-170}, this forces simultaneously:
+\begin{equation}\label{eq:rk4-bounds}
+\begin{gathered}
+  31 \le |Z_\lambda(P_H)| \le 48, \qquad
+  \wt(b_3) \le 84, \qquad
+  n_{40,\mathrm{nz}}(P_H) \le 42, \\
+  M_{12} + 2 M_{16} \le 123, \qquad
+  M_0(P_H) \ge 39.
+\end{gathered}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+First, since \(|Z_E|\le 139\) and \(N_{192}-N_{64}\ge 170\), \eqref{eq:diff-170} forces \(|Z_\lambda|\ge 170 - 139 = 31\). Next, substituting \(M_8 = 255 - M_0 - M_{12} - M_{16}\) into the double-counting identity \(8 M_8 + 12 M_{12} + 16 M_{16} = 32(85 - |Z_\lambda|)\) and dividing by \(4\) gives
+\begin{equation}\label{eq:m0-identity}
+  2 M_0 = 4|Z_\lambda| - 170 + M_{12} + 2 M_{16}.
+\end{equation}
+Eliminating \(N_{12} + n_{-2} + z_0 \ge 170\) via \(N_{12} + n_{-2} + z_0 = 255 - n_{40,\mathrm{nz}} - n_{32} - n_{+2}\) and coupling with Lemma~\ref{lem:bit3} (\(z_{\mathrm{ph}}=0\)) produces \eqref{eq:slack}. By Theorem~\ref{thm:15d}, \(M_0 \le n_{+2} + n_{32} + z_0\), so every summand on the left-hand side of \eqref{eq:slack} is a nonnegative integer. Reading off each bound immediately:
+\begin{itemize}
+  \item \(7|Z_\lambda| \le 340 \implies |Z_\lambda| \le \lfloor 340/7\rfloor = 48\).
+  \item \(M_{12} + 2 M_{16} \le 340 - 7\cdot 31 = 123\).
+  \item From \eqref{eq:bit3-bound} with \(z_{\mathrm{ph}}=0\), \(\wt(b_3) = n_{40,\mathrm{nz}} + |Z_\lambda| \le 2(z_0 + n_{+2}) \le 2|Z_\lambda|\), so \(n_{40,\mathrm{nz}} \le |Z_\lambda|\); combined with \(7|Z_\lambda| + n_{40,\mathrm{nz}} \le 340\) this forces \(n_{40,\mathrm{nz}} \le 42\) and \(\wt(b_3) \le 84\).
+  \item Finally, combining \eqref{eq:m0-identity} with the lower bound \(4|Z_\lambda| + M_{12} + 2 M_{16} \ge 248\) forced by \eqref{eq:slack} and \eqref{eq:bit3-bound} yields \(2 M_0 \ge 248 - 170 = 78\), hence \(M_0 \ge 39\).
+\end{itemize}
+All steps and inequalities in \eqref{eq:slack}--\eqref{eq:rk4-bounds} are formally proved in Lean~4 (\code{x21\_rk4\_exact\_h2\_slack\_identity\_and\_zlam\_le\_48} and \code{x21\_all\_2\_288\_master\_wtb3\_le\_84\_and\_zlam\_31\_48\_reduction}).
+\end{proof}
+
+Next, we collapse all \(3{,}024\) rank-\(4\) values of \((a_3,a_4)\) using explicit symmetries of \(\Fq{2^8}\) that preserve \(x^{21}\), the \(60\)-dimensional subspace \(Q_H\), and every invariant \((z_{\mathrm{ph}}, \mathrm{score}, |Z_\lambda|, \wt(b_3), M_0, n_{40,\mathrm{nz}})\):
+\begin{enumerate}
+  \item \textbf{\(\mu_{85}\)-scaling:} \(u\mapsto \gamma u\) for \(\gamma\in\mu_{85}\) (composed with output scaling \(\gamma^{-21}\));
+  \item \textbf{Self-dual \(\GL(4,4)\) involution:} \(T_1(x) = x^4 + x^{16} + x^{64}\), which satisfies \(T_1^2 = \mathrm{id}\) and conjugates \(Q_H\) into \(Q_H\);
+  \item \textbf{Frobenius-\(2\) conjugation:} squaring all coefficients and inputs \(x\mapsto x^2\), which swaps \(c_{85}=\omega\) with \(c_{85}=\omega^2\) while fixing \(c_{85}=0\) and \(c_{85}=1\).
+\end{enumerate}
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\linewidth}{!}{\GCollapseFigure}
+\caption{Partition of all \(4{,}096\) pairs \(G=(a_3,a_4)\in\Fq{2^8}\times\Fq{16}\) by \(\rk(G)\) and \(c_{85}\), and the \(\GL(4,4)\) + Frobenius-\(2\) collapse of all \(3{,}024\) rank-\(4\) pairs to Orbit~I and Orbit~II (Theorem~\ref{thm:gl44}).}
+\label{fig:gcollapse}
+\end{figure}
+
+\begin{theorem}[\(\GL(4,4)\) collapse to two open orbits]\label{thm:gl44}
+Under the group generated by \(\mu_{85}\)-scaling, \(T_1\), and Frobenius-\(2\), every valid \(60\)-bit map \(P_H\) with \((a_3,a_4)\neq (0,0)\) is equivalent (with identical invariants \(z_{\mathrm{ph}}, \mathrm{score}, |Z_\lambda|, \wt(b_3), M_0, n_{40,\mathrm{nz}}\)) to a map with
+\[
+  (a_3, a_4) \in \bigl\{(1,0),\; (0,1),\; (0,\omega^2)\bigr\}.
+\]
+The representative \((1,0)\) has \(\rk(G)=2\) (\(c_{85}=1\)) and is excluded by Theorem~\ref{thm:rk2}. Therefore, every surviving map of Theorem~\ref{thm:main} is equivalent to a zero-free \(60\)-bit map satisfying \eqref{eq:rk4-bounds} in one of exactly two orbits (Figure~\ref{fig:gcollapse}):
+\begin{itemize}
+  \item \textbf{Orbit I} (Lean tag \code{0x100}): \((a_3,a_4) = (0,1)\), i.e., \(Q_G(u) = u^{72}\), with \(c_{85} = 0\);
+  \item \textbf{Orbit II} (Lean tag \code{0x900}): \((a_3,a_4) = (0,\omega^2)\), i.e., \(Q_G(u) = \omega^2 u^{72}\), with \(c_{85} = \omega\).
+\end{itemize}
+\end{theorem}
+
+Theorem~\ref{thm:gl44} is proved in Lean~4 (\code{x21\_gl44\_4095\_G\_collapse\_to\_two\_open\_reps} and \code{x21\_boss2\_final\_two\_G\_reduction}).
+
+\section{Symplectic Quotient, Triangle Theorem, and Closure of Orbits I and II}\label{sec:orbits}
+
+Fixing \((a_3,a_4)\in\{(0,1),(0,\omega^2)\}\) leaves \(48\) free bits \((a_0,a_1,a_2,a_5,a_6,a_7)\in\Fq{2^8}^6\). Still, \(2^{48} \approx 2.8\times 10^{14}\) is far too large to enumerate directly. We now show how an \(8\)-bit gauge symmetry, a sharp \(15+15+6=36\) symplectic triangle theorem, and Witt's theorem collapse \(48\) bits to \(16\)--\(17\) bits per canonical case (Figure~\ref{fig:triangle}).
+
+\subsection{The \texorpdfstring{\(K_8\)}{K\_8}-gauge quotient and symplectic invariance}
+For \((a_3,a_4) = (0, a_4)\) with \(a_4\in\{1,\omega^2\}\), the \(\Fq{4}\)-linear map \(L_G(0,a_4,u) = a_4^{128} u^4\) is invertible, and the hyperplane weight \(\wt_H(P_H, b)\) admits an exact \(8\)-bit gauge symmetry: shifting \((a_1, a_6) \mapsto (a_1 + \alpha, a_6 + \alpha^4)\) for any \(\alpha\in\Fq{2^8}\) cancels inside the \(u^{21}+a_4 u^{72}\) hyperplane residual and leaves \(\wt_H(P_H, b)\) — hence the entire zero-weight set \(M_0(P_H) := \{b\in\Fq{2^8}\nz : \wt_H(P_H,b)=0\}\) — strictly invariant.
+
+\begin{lemma}[\(K_8\)-gauge quotient and \(\Sp(4,4)\) invariance]\label{lem:k8}
+For both Orbit~I and Orbit~II, define the \(40\)-bit quotient tuple
+\[
+  q_{40}(c) := (a_0,\; a_1 + a_6^{64},\; a_2,\; a_5,\; a_7) \in \Fq{2^8}^5
+\]
+and the residual \(8\)-bit gauge coordinate \(\alpha := a_6^{64} \in \Fq{2^8}\). Then:
+\begin{enumerate}
+  \item The zero-weight set \(M_0(c) = \{b\in\Fq{2^8}\nz : \wt_H(c,b)=0\}\) depends solely on \(q_{40}(c)\) and is independent of \(\alpha\).
+  \item Endow \(\Fq{2^8} \cong \Fq{4}^4\) with the non-degenerate alternating \(\Fq{4}\)-bilinear form
+  \begin{equation}\label{eq:symp}
+    \langle x, y \rangle_{\mathrm{sp}} := \Tr_{256/4}(x y^{16}) \in \Fq{4}.
+  \end{equation}
+  The symplectic group \(\Sp(4,4)\) generated by \(T_1(x)=x^4+x^{16}+x^{64}\) and the order-\(17\) multiplication \(S_{17}(x)=\alpha^{15} x\) acts linearly on \(q_{40}\) while preserving \(|M_0(q_{40})|\) and zero-freeness of \(P_H\) on \(\mu_{85}\).
+  \item On Orbit~I, \(M_0\) and zero-freeness are additionally preserved by Frobenius-\(2\) (\(b\mapsto b^2\), \(q_{40}\mapsto q_{40}^2\)) and by \(\Fq{4}\nz\)-scaling \(q_{40}\mapsto c_{\mathrm{sc}} q_{40}\) (\(c_{\mathrm{sc}}\in\Fq{4}\nz\)). On Orbit~II, \(M_0\), zero-freeness, and \(n_{40,\mathrm{nz}}\) are additionally preserved by the twisted Frobenius involution \(\sigma_{\mathrm{II}}: b\mapsto \omega b^2\), \(q_{40}\mapsto \omega^2 q_{40}^2\) (with inverse \(\sigma_{\mathrm{II}}^{-1}(q_{40}) = (\omega q_{40})^{128}\)).
+\end{enumerate}
+\end{lemma}
+
+\subsection{The non-coplanar symplectic triangle theorem (\texorpdfstring{\(15+15+6=36<37\)}{15+15+6=36<37})}
+By Theorem~\ref{thm:slack}, any surviving map has \(|M_0| \ge 39\). We now give a completely elementary proof that even \(37\) nonzero vectors in \((\Fq{4}^4, \langle\cdot,\cdot\rangle_{\mathrm{sp}})\) must span a non-coplanar symplectic triangle.
+
+\begin{theorem}[Non-coplanar symplectic triangle theorem]\label{thm:triangle}
+Let \(S \subseteq \Fq{2^8}\nz\) be any subset of cardinality \(|S| \ge 37\). Then there exist \(b_1, b_2, b_3 \in S\) such that:
+\begin{enumerate}
+  \item \(\langle b_1, b_2 \rangle_{\mathrm{sp}} \neq 0\), \(\langle b_1, b_3 \rangle_{\mathrm{sp}} \neq 0\), and \(\langle b_2, b_3 \rangle_{\mathrm{sp}} \neq 0\);
+  \item \(b_3 \notin \spn_{\Fq{4}}(b_1, b_2)\).
+\end{enumerate}
+Moreover, after permuting \((b_1,b_2,b_3)\) if necessary, the nonzero pairings satisfy the canonical ordering \(\mathrm{ord}(\langle b_1,b_2\rangle_{\mathrm{sp}}) \le \mathrm{ord}(\langle b_1,b_3\rangle_{\mathrm{sp}}) \le \mathrm{ord}(\langle b_2,b_3\rangle_{\mathrm{sp}})\) with respect to \(1 < \omega < \omega^2\).
+\end{theorem}
+
+\begin{proof}
+Suppose for contradiction that \(S\subseteq\Fq{2^8}\nz\) contains no non-coplanar symplectic triangle. Recall that a maximal totally isotropic subspace of the \(4\)-dimensional symplectic space \((\Fq{4}^4, \langle\cdot,\cdot\rangle_{\mathrm{sp}})\) has \(\Fq{4}\)-dimension \(2\), hence contains at most \(4^2 - 1 = 15\) nonzero vectors.
+
+\emph{Case 1: \(S\) has no non-orthogonal pair.} Then \(S\) is totally isotropic, so \(|S| \le 15 < 37\), a contradiction.
+
+\emph{Case 2: \(S\) contains a non-orthogonal pair \((u,v)\).} By transitivity of \(\Sp(4,4)\) on non-orthogonal pairs (up to \(\Fq{4}\nz\) value of the pairing), we may replace \(S\) by its image under an element of \(\Sp(4,4)\) so that \(1, b_2 \in S\) with \(b_2 \in \{2, 32, 34\}\). Let \(H := \spn_{\Fq{4}}(1, b_2)\) be the hyperbolic \(\Fq{4}\)-plane they span (\(|H\nz| = 15\)), and let \(H^\perp := 1^\perp \cap b_2^\perp\) be its orthogonal hyperbolic plane (\(|(H^\perp)\nz| = 15\)).
+
+\emph{Subcase 2a: \(S\) contains a third point \(w\in H\nz\) outside \(\Fq{4}\cdot 1 \cup \Fq{4}\cdot b_2\).} Then \(1, b_2, w\) lie on three distinct \(\Fq{4}\)-lines inside \(H\) and are pairwise non-orthogonal. Every vector \(x \in \Fq{2^8}\setminus (H \cup H^\perp)\) has a nonzero projection onto \(H\); its orthogonal line in \(H\) can hit at most one of the three lines \(\Fq{4}\cdot 1\), \(\Fq{4}\cdot b_2\), \(\Fq{4}\cdot w\), so \(x\) is non-orthogonal to at least two of \(\{1, b_2, w\}\), forming a non-coplanar symplectic triangle with them. Hence \(S \subseteq H\nz \cup (H^\perp)\nz\), giving \(|S| \le 15 + 15 = 30 < 37\), a contradiction.
+
+\emph{Subcase 2b: \(S\) contains no pairwise non-orthogonal triple at all (neither coplanar nor non-coplanar).} Partition \(S\) into three subsets (Figure~\ref{fig:triangle}(a)):
+\[
+  A := \{x\in S : \langle 1,x\rangle_{\mathrm{sp}} \neq 0\},\qquad
+  B := \{x\in S : \langle b_2,x\rangle_{\mathrm{sp}} \neq 0\},\qquad
+  C := S \cap (H^\perp)\nz.
+\]
+Clearly \(S = A \cup B \cup C\). Every pair \(x,y\in A\) must satisfy \(\langle x,y\rangle_{\mathrm{sp}} = 0\) (otherwise \((1,x,y)\) is a pairwise non-orthogonal triple), so \(A\) is totally isotropic and \(|A| \le 15\). By the same argument with \(b_2\), \(B\) is totally isotropic and \(|B| \le 15\). Finally, \(H^\perp\) is a non-degenerate \(2\)-dimensional symplectic space over \(\Fq{4}\), so \emph{any} two nonzero vectors in \(H^\perp\) on distinct \(\Fq{4}\)-lines are non-orthogonal. Therefore \(C\) cannot meet three distinct \(\Fq{4}\)-lines of \(H^\perp\) (otherwise three representatives form a pairwise non-orthogonal triple). Since each \(\Fq{4}\)-line contains \(3\) nonzero vectors, \(|C| \le 2\cdot 3 = 6\). Summing gives
+\[
+  |S| \le |A| + |B| + |C| \le 15 + 15 + 6 = 36 < 37,
+\]
+a contradiction. This establishes the existence of a non-coplanar symplectic triangle; permuting \((b_1,b_2,b_3)\) puts the three nonzero pairings in nondecreasing order (Lean~4: \code{hasTri3\_of\_card\_ge\_37} and \code{symplectic\_noncoplanar\_triangle\_of\_card\_ge\_39}).
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\linewidth}{!}{\SymplecticTriangleFigure}
+\caption{(a) The elementary \(15+15+6=36\) symplectic partition proving Theorem~\ref{thm:triangle}: any \(|M_0|\ge 37\) forces a non-coplanar symplectic triangle. (b) The resulting dimension-collapse ladder reducing the \(48\) free bits of Orbits~I and~II to \(12\) finite slices of \(2^{16}\) leaves each.}
+\label{fig:triangle}
+\end{figure}
+
+\subsection{Witt orbit collapse and 24-bit RREF slice decomposition}
+Applying Witt's theorem in \(\Sp(4,4)\) (implemented explicitly via three word-generators \code{path1}, \code{path2}, \code{path3} in \(\langle T_1, S_{17}\rangle\)) carries every ordered non-coplanar symplectic triangle \((b_1,b_2,b_3)\) to one of exactly \(10\) explicit representatives \((1, b_2', b_3')\) listed in Appendix~\ref{app:params}. Applying the additional semilinear symmetries (Frobenius-\(2\) and \(\Fq{4}\nz\)-scaling on Orbit~I; \(\sigma_{\mathrm{II}}\) on Orbit~II) fuses these \(10\) representatives further:
+\begin{itemize}
+  \item On \textbf{Orbit~I}, the \(10\) Witt triples collapse to \textbf{\(3\) canonical triples} \(T_0, T_1, T_2\).
+  \item On \textbf{Orbit~II}, the \(10\) Witt triples collapse to \textbf{\(6\) canonical triples} \(T_0,\dots,T_5\).
+\end{itemize}
+
+Why does fixing a single triangle \((b_1, b_2, b_3) \in M_0^3\) shrink the search space by a factor of \(2^{23}\) or \(2^{24}\)? Because for each mask \(b \in M_0(q_{40})\), the condition \(\wt_H(q_{40}, b) = 0\) forces the Hermitian functional induced by \(q_{40}\) to vanish identically at all \(21\) points of the projective hyperplane \(H_b\). Vanishing on \(H_b\) imposes an exact \(8\)-bit \(\F\)-linear syndrome condition on the \(40\)-bit vector \(q_{40}\). Stacking the three \(8\)-bit syndromes at \(b_1, b_2, b_3\) produces a system of \(24\) \(\F\)-linear equations in \(40\) unknowns. Putting each system into reduced row-echelon form (RREF) gives the exact slice decomposition in Table~\ref{tab:slices} and Proposition~\ref{prop:slices}.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Orbit & Triples & RREF ranks (of \(24\)) & Free bits & Slices (\(2^{16}\) each) & Leaves \\
+\midrule
+Orbit~I (\code{0x100}) & \(3\) (\(T_0, T_1, T_2\)) & \(23, 24, 24\) & \(17, 16, 16\) & \(2{+}1{+}1 = 4\) & \(262{,}144\) \\
+Orbit~II (\code{0x900}) & \(6\) (\(T_0,\dots,T_5\)) & \(23, 23, 24, 24, 24, 24\) & \(17, 17, 16, 16, 16, 16\) & \(2{+}2{+}1{+}1{+}1{+}1 = 8\) & \(524{,}288\) \\
+\midrule
+\textbf{Total} & \(9\) canonical & & & \textbf{\(12\) slices} & \textbf{\(786{,}432\)} \\
+\bottomrule
+\end{tabular}
+\caption{Exact RREF ranks and affine slice counts obtained by imposing the \(3\times 8 = 24\) linear syndrome equations of a canonical non-coplanar symplectic triangle on \(q_{40}\in\F^{40}\).}
+\label{tab:slices}
+\end{table}
+
+\begin{proposition}[Complete slice reduction for Orbits I and II]\label{prop:slices}
+\leavevmode
+\begin{enumerate}
+  \item \textbf{Orbit I:} The \(24\)-equation syndrome systems for \(T_0, T_1, T_2\) are homogeneous over \(\F\) with ranks \(23, 24, 24\). Splitting the \(17\)-dimensional solution space \(T_0\) along its leading free bit into two \(16\)-dimensional halves produces \textbf{\(4\) affine slices} \(\mathrm{evalSliceQ}_0,\dots,\mathrm{evalSliceQ}_3\) (\(0 \le \mathrm{idx} < 2^{16}\), totaling \(262{,}144\) leaves). Every valid zero-free \(60\)-bit map in Orbit~I with \(|M_0| \ge 39\) is equivalent to \((c_{\mathrm{sc}}\cdot \mathrm{evalSliceQ}_s(\mathrm{idx}), \alpha)\) for some \(s\in\{0,1,2,3\}\), \(\mathrm{idx} < 65{,}536\), \(c_{\mathrm{sc}}\in\Fq{4}\nz\), and \(\alpha\in\Fq{2^8}\).
+  \item \textbf{Orbit II:} The \(24\)-equation syndrome systems for \(T_0,\dots,T_5\) are inhomogeneous affine systems with ranks \(23, 23, 24, 24, 24, 24\). Splitting \(T_0\) and \(T_1\) each into two halves produces \textbf{\(8\) affine slices} \(\mathrm{evalSliceQ}_0,\dots,\mathrm{evalSliceQ}_7\) (\(0 \le \mathrm{idx} < 2^{16}\), totaling \(524{,}288\) leaves). Every valid zero-free \(60\)-bit map in Orbit~II with \(|M_0| \ge 39\) and \(n_{40,\mathrm{nz}} \le 42\) is equivalent to \((q', \alpha)\) with \(q' \in \{\mathrm{evalSliceQ}_s(\mathrm{idx}),\, \sigma_{\mathrm{II}}^{-1}(\mathrm{evalSliceQ}_s(\mathrm{idx}))\}\) for some \(s\in\{0,\dots,7\}\), \(\mathrm{idx} < 65{,}536\), and \(\alpha\in\Fq{2^8}\).
+\end{enumerate}
+\end{proposition}
+
+Proposition~\ref{prop:slices} is formally verified in Lean~4 (\code{x21\_orbit\_0x100\_reduces\_to\_4\_certified\_slices} and \code{x21\_orbit\_0x900\_reduces\_to\_8\_certified\_slices}).
+
+\subsection{Exhaustive leaf exclusion and proof of Theorem~\ref{thm:main}}
+Every leaf across all \(12\) slices is tested directly inside the Lean~4 kernel:
+
+\begin{theorem}[Complete exclusion of Orbits I and II]\label{thm:leaf-exclusion}
+\leavevmode
+\begin{enumerate}
+  \item \textbf{Orbit I (\(4\) slices, \(262{,}144\) leaves):} For every \(s\in\{0,1,2,3\}\), every \(\mathrm{idx} < 65{,}536\), every \(c_{\mathrm{sc}}\in\Fq{4}\nz\), and every \(\alpha\in\Fq{2^8}\), whenever \(|M_0(\mathrm{evalSliceQ}_s(\mathrm{idx}))| \ge 39\), there exists \(k \in \{0,\dots,84\}\) such that \(P_H(\mu_{85}(k)) = 0\).
+  \item \textbf{Orbit II (\(8\) slices partitioned into \(34\) sub-slices, \(524{,}288\) leaves):} For every \(s\in\{0,\dots,7\}\), every \(\mathrm{idx} < 65{,}536\), both choices \(q' \in \{\mathrm{evalSliceQ}_s(\mathrm{idx}),\, \sigma_{\mathrm{II}}^{-1}(\mathrm{evalSliceQ}_s(\mathrm{idx}))\}\), and every \(\alpha\in\Fq{2^8}\), whenever \(|M_0(\mathrm{evalSliceQ}_s(\mathrm{idx}))| \ge 39\), either there exists \(k\in\{0,\dots,84\}\) with \(P_H(\mu_{85}(k)) = 0\), or else \(n_{40,\mathrm{nz}}(P_H) \ge 43\).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Suppose for contradiction that \(P(x) = x^{21} + Q_2(x) + L(x)\) is an APN permutation of \(\Fq{2^8}\). By Proposition~\ref{prop:rank68}, \(Q_{\mathrm{odd}} \in Q_H\) has the \(60\)-bit form \eqref{eq:Q60}. By Theorem~\ref{thm:qs-erasure}, the \(60\)-bit core map \(P_H = x^{21} + Q_H\) satisfies \(\mathrm{score}(P_H) \ge 170\) and \(170 + N_{64} \le N_{192} \le N_{64} + |Z_\lambda(P_H)| + |Z_E|\) with \(|Z_E| \le 139\). Moreover, \(P_H\) is zero-free on \(\mu_{85}\) (since any \(u\in\mu_{85}\) with \(P_H(u)=0\) gives \(D_{\omega u}D_u P \equiv 0\) by Lemma~\ref{lem:d2-annih}, contradicting the APN condition).
+
+By Lemma~\ref{lem:g-trich}, the \(12\)-bit governing pair \((a_3,a_4)\) has \(\rk(G)\in\{0,2,4\}\). Corollary~\ref{cor:gzero} excludes \(\rk(G)=0\), and Theorem~\ref{thm:rk2} excludes \(\rk(G)=2\). Thus \(\rk(G)=4\), so Theorem~\ref{thm:slack} enforces \(31 \le |Z_\lambda(P_H)| \le 48\), \(n_{40,\mathrm{nz}}(P_H) \le 42\), and \(|M_0(P_H)| \ge 39\). By Theorem~\ref{thm:gl44}, \(P_H\) is equivalent (preserving all of these invariants and zero-freeness) to a map in Orbit~I or Orbit~II. By Proposition~\ref{prop:slices}, every such map lies in one of the \(4\) certified slices of Orbit~I or one of the \(8\) certified slices of Orbit~II. Theorem~\ref{thm:leaf-exclusion} excludes every leaf in all \(12\) slices, a contradiction.
+\end{proof}
+
+\section{Formal Verification in Lean 4}\label{sec:lean}
+
+Unlike hybrid computer-assisted proofs that delegate their finite exhaustions to external C or GPU programs, the entire reduction from \(Q_S\)-erasure onward \emph{and} the complete exhaustion of all \(786{,}432\) leaves are verified directly inside the trusted kernel of Lean~4.15.0.
+
+\subsection{Trust boundary and verification hygiene}
+Every file in the core verification suite is a standalone Lean~4.15.0 module importing only the built-in \code{Init} prelude:
+\begin{itemize}
+  \item \textbf{Zero external libraries:} zero \code{import} statements and zero Mathlib dependencies.
+  \item \textbf{Kernel-checked computation only:} zero \code{sorry}, zero \code{admit}, zero \code{native\_decide}, zero \code{set\_option}, and zero custom \code{axiom} declarations. All finite verifications run through Lean's definitional kernel reduction (using balanced binary-tree quantifiers \code{allPow2}, call-by-value wrappers \code{strict}, and proved-sound GMP-\code{Nat} bitmask lookup tables).
+  \item \textbf{Standard axiom footprint:} auditing \code{\#print axioms} on the exported theorems reports exclusively standard foundational axioms (\code{propext}, \code{Quot.sound}, and where classical logic is used, \code{Classical.choice}).
+\end{itemize}
+
+Across the \(46\) standalone zero-violation files listed in Appendix~\ref{app:manifest}, the formalization comprises \(121{,}823\) lines of Lean~4 code and \(9{,}694\) theorems and lemmas:
+\begin{enumerate}
+  \item \textbf{Core structural modules (\(8\) files, \(35{,}707\) lines, \(2{,}876\) theorems/lemmas):} the \(|Z_E|\le 139\) degree-\(6\) bound (\code{File \#30}), the \(Q_S\)-erasure reduction (\code{File \#32}), the bit-\(3\) identity, \(\det_5\), universal \(c_{85}\), and \(G=0\) exclusion (\code{File \#33}), the \(15\mathrm{D}\) \(21\)-hyperplane weight law (\code{File \#34A}), the \(\rk(G)=2\) exclusion (\code{File \#34B}), the rank-\(4\) slack identity and \(\GL(4,4)\) collapse (\code{File \#34C}), and the Orbit~I and Orbit~II symplectic/Witt slice reductions (\code{Files \#35M, \#36M}).
+  \item \textbf{Orbit I leaf certificates (\(4\) files, \(13{,}108\) lines, \(894\) theorems/lemmas):} exhaustive kernel verification of Slices~\(0\)--\(3\) (\(65{,}536\) leaves each, totaling \(262{,}144\) leaves).
+  \item \textbf{Orbit II leaf certificates (\(34\) files, \(73{,}008\) lines, \(5{,}924\) theorems/lemmas):} exhaustive kernel verification of Slices~\(0\)--\(5\) and~\(7\) in four quarters of \(16{,}384\) leaves each (\(28\) files), and Slice~\(6\) in six sub-slices (\code{Q0, Q1A, Q1B, Q2, Q3A, Q3B}, sizes \(16{,}384, 8{,}192, 8{,}192, 16{,}384, 8{,}192, 8{,}192\); \(6\) files), totaling \(524{,}288\) leaves.
+\end{enumerate}
+
+\subsection{Cross-file interface and scope}
+To keep individual kernel memory footprints small and permit independent parallel compilation, the \(46\) files are standalone rather than chained through a single monolithic \code{import} graph. Every module uses the identical primitive polynomial \code{0x11d}, identical subfield constants \(\omega = 214\), \(\omega^2 = 215\), identical \(8\)-block definition \eqref{eq:Q60} of \code{PH60}, and bit-exact definitions of \code{evalSliceQ\_s}, \code{M0\_q40}, and \code{cntN40nz\_q40}. In \code{File \#34C}, the \(15\mathrm{D}\) hyperplane law (\code{Herm15DHyperplaneLaw21}) and the \(\rk(G)=2\) trichotomy (\code{G4096TrichotomyAndRk2Kill}) are passed as explicit propositional interfaces matching the exact conclusions proved in \code{Files \#34A} and \code{\#34B}. Similarly, the foundational fourth-moment difference barrier \(170 + N_{64} \le N_{192}\) is verified separately in \code{APN8X21BijectionMod16Rank68And170BarrierTheorem.lean} (\(201\) lines, \(7\) theorems), while the classical rank-\(68\) bijection restriction to \(Q_H\) is proved in Section~\ref{sec:prelim}.
+
+\subsection{Reproducibility}
+Each Lean file can be checked independently with Lean~4.15.0 by invoking \code{lean <file>.lean}, exiting with status~\(0\) and zero warnings. Cryptographic SHA-256 checksums for all \(46\) core files, the foundational barrier file, and the manuscript sources are recorded in the accompanying release archive (\code{SHA256SUMS.txt}).
+
+\input{appendices}
+\input{references}
+
+\end{document}

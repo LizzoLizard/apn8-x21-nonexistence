@@ -1,0 +1,38 @@
+{
+  "title": "Nonexistence of 8-Bit APN Permutations of the Form x^21 + Q_2(x) + L(x) over F_{2^8}",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "<p>We prove unconditionally that no permutation of the form P(x) = x<sup>21</sup> + Q<sub>2</sub>(x) + L(x) over F<sub>2<sup>8</sup></sub> (spanning all 2<sup>288</sup> quadratic and linear perturbations of x<sup>21</sup>) is almost perfect nonlinear (APN).</p><p>Bijectivity confines the odd-parity quadratic part to a 60-dimensional F<sub>4</sub>-Hermitian subspace Q<sub>H</sub>. Second-order derivatives along F<sub>4</sub>-lines unconditionally erase all 160 dimensions of the same-parity quadratic and linear terms (Q<sub>S</sub>, L), reducing the fourth-moment APN barrier to the 60-bit core P<sub>H</sub> = x<sup>21</sup> + Q<sub>H</sub>. An exact bit-3 identity, a five-term determinant formula on Herm<sub>4</sub>(F<sub>4</sub>), a universal c<sub>85</sub> invariant, a 15-dimensional 21-hyperplane weight law, character orthogonality on ker(L<sub>G</sub>*), and GL(4,4) orbit collapse reduce the entire family to two rank-4 orbits. A K<sub>8</sub>-gauge symplectic quotient, a sharp 15+15+6=36 non-coplanar symplectic triangle theorem, and Witt orbit reduction narrow both orbits to 12 affine slices totaling 786,432 leaves, all unconditionally excluded.</p><p>Every reduction from Q<sub>S</sub>-erasure onward and all 786,432 leaf exclusions are formally verified in 46 standalone zero-Mathlib Lean 4.15.0 files totaling 121,823 lines and 9,694 theorems and lemmas (zero sorry, zero native_decide, zero set_option, zero custom axioms).</p>",
+  "creators": [
+    {
+      "name": "Shittu, Daniel Ayomide",
+      "affiliation": "Rowan University"
+    }
+  ],
+  "license": "mit",
+  "keywords": [
+    "APN functions",
+    "Big APN Problem",
+    "APN permutations",
+    "cubic vectorial Boolean functions",
+    "finite fields",
+    "symmetric cryptography",
+    "Hermitian forms",
+    "symplectic geometry",
+    "Lean 4",
+    "formal verification"
+  ],
+  "version": "v1.0.0",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/LizzoLizard/apn8-x21-nonexistence",
+      "relation": "isSupplementedBy",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://doi.org/10.5281/zenodo.24772549",
+      "relation": "references",
+      "resource_type": "publication-preprint"
+    }
+  ]
+}

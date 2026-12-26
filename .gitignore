@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.pyc
+.build/
+lean/.build_olean/
+lean/.lake/
+paper/manuscript.log
+paper/manuscript.pdf
+paper/*.aux
+paper/*.out
+*.zip

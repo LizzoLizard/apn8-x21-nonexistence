@@ -1,0 +1,79 @@
+name: verify
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build_shards:
+    name: Build Lean 4.15.0 modules (shard ${{ matrix.shard }}/6)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan (Lean 4.15.0 from lean/lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean/lean-toolchain)"
+          "$HOME/.elan/bin/elan" default "$(cat lean/lean-toolchain)"
+      - name: Compile shard ${{ matrix.shard }}/6 of lean/src/*.lean
+        run: |
+          cd lean
+          mkdir -p .build_olean
+          PYTHONDONTWRITEBYTECODE=1 python3 - "${{ matrix.shard }}" <<'PY'
+          import glob, os, subprocess, sys, time
+          from concurrent.futures import ThreadPoolExecutor, as_completed
+          shard = int(sys.argv[1])
+          files = sorted(glob.glob("src/*.lean"))
+          mine = [f for i, f in enumerate(files) if i % 6 == shard]
+          print(f"Shard {shard}: compiling {len(mine)}/{len(files)} files")
+          def build_one(f):
+              base = os.path.splitext(os.path.basename(f))[0]
+              out = f".build_olean/{base}.olean"
+              t0 = time.time()
+              r = subprocess.run(["lean", "-o", out, f], capture_output=True, text=True)
+              return base, r.returncode, time.time() - t0, r.stderr.strip()
+          with ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as ex:
+              for fut in as_completed([ex.submit(build_one, f) for f in mine]):
+                  base, rc, dt, err = fut.result()
+                  print(f"  [{rc}] {base} ({dt:.1f}s)", flush=True)
+                  if rc != 0:
+                      sys.exit(f"FAIL {base}:\n{err}")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: olean-shard-${{ matrix.shard }}
+          path: lean/.build_olean/*.olean
+          retention-days: 1
+
+  verify:
+    name: Comparator + Schema + SHA-256
+    needs: build_shards
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate formalization.yaml
+        run: pipx run check-jsonschema --schemafile https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json formalization.yaml
+      - name: Install elan (Lean 4.15.0 from lean/lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean/lean-toolchain)"
+          "$HOME/.elan/bin/elan" default "$(cat lean/lean-toolchain)"
+      - name: Download all 46 compiled .olean modules
+        uses: actions/download-artifact@v4
+        with:
+          pattern: olean-shard-*
+          merge-multiple: true
+          path: lean/.build_olean
+      - name: Refresh .olean timestamps so check_comparator.sh reuses them cleanly
+        run: touch lean/.build_olean/*.olean
+      - name: Run full Comparator + SHA-256 verification suite (verify_all.sh)
+        run: LEAN_BIN=lean ./verify_all.sh
